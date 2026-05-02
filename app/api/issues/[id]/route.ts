@@ -1,5 +1,6 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { pusherServer, teamChannel } from "@/lib/pusher-server";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -119,6 +120,14 @@ export async function PATCH(req: Request, { params }: RouteParams) {
       })),
     });
   }
+
+  // Broadcast to team channel (fire and forget)
+  pusherServer
+    .trigger(teamChannel(existing.teamId), "issue:updated", {
+      issue: updated,
+      updatedBy: session.user.id,
+    })
+    .catch(console.error);
 
   return NextResponse.json(updated);
 }

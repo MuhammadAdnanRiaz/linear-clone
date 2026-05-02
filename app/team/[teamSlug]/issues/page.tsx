@@ -38,6 +38,7 @@ export default async function IssuesPage({ params }: IssuesPageProps) {
         issues={issues}
         teamId={membership.team.id}
         teamSlug={teamSlug}
+        currentUserId={session.user.id}
         members={teamMembers.map((m) => m.user)}
       />
     </div>

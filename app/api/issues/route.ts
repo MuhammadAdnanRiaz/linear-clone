@@ -1,5 +1,6 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { pusherServer, teamChannel } from "@/lib/pusher-server";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -47,7 +48,7 @@ export async function POST(req: Request) {
     },
   });
 
-  // Record activity
+  // Record activity + broadcast
   await prisma.activity.create({
     data: {
       issueId: issue.id,
@@ -55,6 +56,13 @@ export async function POST(req: Request) {
       type: "ISSUE_CREATED",
     },
   });
+
+  pusherServer
+    .trigger(teamChannel(teamId), "issue:created", {
+      issue,
+      createdBy: session.user.id,
+    })
+    .catch(console.error);
 
   return NextResponse.json(issue, { status: 201 });
 }

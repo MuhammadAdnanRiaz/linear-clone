@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { IssueRow } from "./issue-row";
 import { IssueDrawer } from "./issue-drawer";
 import { CreateIssueModal } from "./create-issue-modal";
+import { useRealtimeIssues } from "@/hooks/use-realtime-issues";
 import type { IssueStatus, IssuePriority } from "@prisma/client";
 
 export interface IssueItem {
@@ -22,16 +23,26 @@ interface IssueListProps {
   issues: IssueItem[];
   teamId: string;
   teamSlug: string;
+  currentUserId: string;
   members: Array<{ id: string; name: string | null; image: string | null }>;
 }
 
-export function IssueList({ issues: initialIssues, teamId, teamSlug, members }: IssueListProps) {
+export function IssueList({ issues: initialIssues, teamId, teamSlug, currentUserId, members }: IssueListProps) {
   const [issues, setIssues] = useState<IssueItem[]>(initialIssues);
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [openIssueId, setOpenIssueId] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const qc = useQueryClient();
+
+  // Realtime sync from other users
+  useRealtimeIssues({
+    teamId,
+    currentUserId,
+    onIssueCreated: (issue) => setIssues((prev) => [issue, ...prev]),
+    onIssueUpdated: (updated) =>
+      setIssues((prev) => prev.map((i) => (i.id === updated.id ? updated : i))),
+  });
 
   // Keyboard navigation
   useEffect(() => {
