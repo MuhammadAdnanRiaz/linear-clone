@@ -1,0 +1,19 @@
+{
+  "framework": "nextjs",
+  "regions": ["iad1"],
+  "env": {
+    "DATABASE_URL": "@database-url",
+    "DIRECT_URL": "@direct-url",
+    "AUTH_SECRET": "@auth-secret",
+    "AUTH_GITHUB_ID": "@auth-github-id",
+    "AUTH_GITHUB_SECRET": "@auth-github-secret",
+    "AUTH_GITLAB_ID": "@auth-gitlab-id",
+    "AUTH_GITLAB_SECRET": "@auth-gitlab-secret",
+    "PUSHER_APP_ID": "@pusher-app-id",
+    "PUSHER_KEY": "@pusher-key",
+    "PUSHER_SECRET": "@pusher-secret",
+    "PUSHER_CLUSTER": "@pusher-cluster"
+  },
+  "buildCommand": "prisma generate && next build",
+  "installCommand": "npm install"
+}
