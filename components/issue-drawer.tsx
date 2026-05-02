@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { IssuePriority, IssueStatus } from "@prisma/client";
 import { StatusIcon, PriorityIcon } from "./issue-icons";
+import { IssueActivity } from "./issue-activity";
 import type { IssueItem } from "./issue-list";
 
 const STATUSES: IssueStatus[] = ["BACKLOG", "TODO", "IN_PROGRESS", "IN_REVIEW", "DONE", "CANCELLED"];
@@ -11,12 +12,13 @@ const PRIORITIES: IssuePriority[] = ["URGENT", "HIGH", "MEDIUM", "LOW", "NONE"];
 interface IssueDrawerProps {
   issue: IssueItem;
   teamSlug: string;
+  currentUserId: string;
   members: Array<{ id: string; name: string | null; image: string | null }>;
   onClose: () => void;
   onUpdate: (data: Partial<IssueItem>) => void;
 }
 
-export function IssueDrawer({ issue, members, onClose, onUpdate }: IssueDrawerProps) {
+export function IssueDrawer({ issue, currentUserId, members, onClose, onUpdate }: IssueDrawerProps) {
   const [editingTitle, setEditingTitle] = useState(false);
   const [title, setTitle] = useState(issue.title);
   const titleRef = useRef<HTMLInputElement>(null);
@@ -135,6 +137,11 @@ export function IssueDrawer({ issue, members, onClose, onUpdate }: IssueDrawerPr
                 ))}
               </select>
             </PropertyRow>
+          </div>
+
+          {/* Activity & Comments */}
+          <div className="border-t border-neutral-800 pt-6">
+            <IssueActivity issueId={issue.id} currentUserId={currentUserId} />
           </div>
         </div>
       </div>
